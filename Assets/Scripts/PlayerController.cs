@@ -139,12 +139,12 @@ public class PlayerController : MonoBehaviour
         if (canWalk)
         {
             x = Input.GetAxis("Horizontal");
-            rb.velocity = new Vector2(x * currentSpeed, rb.velocity.y);
+            rb.linearVelocity = new Vector2(x * currentSpeed, rb.linearVelocity.y);
         }
         else
         {
             x = 0;
-            rb.velocity = new Vector2();
+            rb.linearVelocity = new Vector2();
         }
 
         //walking/running animations
@@ -181,7 +181,7 @@ public class PlayerController : MonoBehaviour
         {
             anim.SetTrigger("Jump");
             isGrounded = false;
-            rb.velocity = new Vector2(rb.velocity.x, jumpForce);
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
             jumpingSound.enabled = false;
             jumpingSound.enabled = true;
         }

@@ -4,7 +4,7 @@ public class Bullet : MonoBehaviour
 {
     void Start()
     {
-        GetComponent<Rigidbody2D>().velocity = Vector2.right * FindObjectOfType<PlayerGun>().currentGun.Config.force *
+        GetComponent<Rigidbody2D>().linearVelocity = Vector2.right * FindObjectOfType<PlayerGun>().currentGun.Config.force *
                                                FindObjectOfType<PlayerGun>().dir * 2f ;
         Destroy(gameObject, 30f);
     }

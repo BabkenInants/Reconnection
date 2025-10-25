@@ -58,7 +58,7 @@ public class ZombieAI : MonoBehaviour
 
             if (pg.hasGun && pc.firstLootCollected)
             {
-                rb.velocity = new Vector2(dir * speed, rb.velocity.y);
+                rb.linearVelocity = new Vector2(dir * speed, rb.linearVelocity.y);
                 if (!changedAnim)
                 {
                     anim.SetBool("IsWalking", true);
