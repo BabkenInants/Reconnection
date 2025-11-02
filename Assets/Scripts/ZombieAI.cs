@@ -1,84 +1,44 @@
-using System;
 using System.Collections;
 using UnityEngine;
 
 public class ZombieAI : MonoBehaviour
 {
-    private float dir;
-    private PlayerController pc;
-    private PlayerGun pg;
-    private Rigidbody2D rb;
-    private directions lastDir;
-    public float speed = 4;
-    public int damage = 2;
-    public float health = 30;
-    public Animator anim;
-    public bool hasPrefZomb;
-    public ZombieAI prevZomb;
+    [SerializeField] private float speed = 4;
+    [SerializeField] private int damage = 2;
+    [SerializeField] private float health = 30;
+    [SerializeField] private Animator anim;
+    [SerializeField] private ZombieAI prevZomb;
     private bool isAlive = true;
+    private PlayerController pc;
+    private Rigidbody2D rb;
     private bool changedAnim;
-    private bool canStart;
-    private bool canAttack;
+    private IEnumerator attackCoroutine;
 
     private void Start()
     {
-        pc = FindObjectOfType<PlayerController>();
-        pg = FindObjectOfType<PlayerGun>();
+        pc = PlayerController.Instance;
         rb = GetComponent<Rigidbody2D>();
-        if (PlayerPrefs.GetInt("StartZombs") == 1)
-        {
-            canStart = true;
-        }
     }
-    
-    private enum directions
+
+    public void GetDamage(int amount)
     {
-        right,
-        left,
-        none
+        if (health <= 0) return;
+        health -= amount >= 0 ? amount : health;
+        if (health <= 0)
+        {
+            anim.SetBool("IsWalking", false);
+            anim.SetTrigger("Die");
+            isAlive = false;
+            GetComponent<Rigidbody2D>().constraints = RigidbodyConstraints2D.FreezeAll;
+        }
     }
 
     private void Update()
     {
-        if (!hasPrefZomb || hasPrefZomb && !prevZomb.isAlive)
+        if (prevZomb && prevZomb.isAlive) return;
+        if (pc.isAlive && isAlive)
         {
-            canStart = true;
-        }
-        
-        if (pc.isAlive && isAlive && canStart && pc.canAttack)
-        {
-            if (pc.transform.position.x < transform.position.x)
-            {
-                dir = -1f;
-            }
-            else if (pc.transform.position.x > transform.position.x)
-            {
-                dir = 1f;
-            }
-
-            if (pg.hasGun && pc.firstLootCollected)
-            {
-                rb.linearVelocity = new Vector2(dir * speed, rb.linearVelocity.y);
-                if (!changedAnim)
-                {
-                    anim.SetBool("IsWalking", true);
-                    changedAnim = true;
-                }
-            }
-
-            if (dir < 0 && lastDir == directions.right)
-            {
-                lastDir = directions.left;
-                transform.localScale = new Vector3(-transform.localScale.x,
-                    transform.localScale.y, transform.localScale.z);
-            }
-            else if (dir > 0 && lastDir == directions.left)
-            {
-                lastDir = directions.right;
-                transform.localScale = new Vector3(transform.localScale.x,
-                    transform.localScale.y, transform.localScale.z);
-            }
-
+            rb.linearVelocity = Vector2.right * speed;
             if (!changedAnim)
             {
                 anim.SetBool("IsWalking", true);
@@ -87,44 +47,31 @@ public class ZombieAI : MonoBehaviour
         }
     }
 
-    IEnumerator AttackTimeOut()
+    private IEnumerator AttackRoutine()
     {
-        while (canAttack)
+        while (true)
         {
             yield return new WaitForSeconds(.2f);
-            if(pc.isAlive)
-                pc.health -= damage;
+            if (pc.GetDamage(damage)) break;
         }
+        attackCoroutine = null;
     }
     
     private void OnCollisionEnter2D(Collision2D other)
     {
-        if(other.collider.GetComponent<PlayerController>() && isAlive && pc.isAlive)
+        if(other.collider.GetComponent<PlayerController>() && isAlive && pc.isAlive && attackCoroutine == null)
         {
-            canAttack = true;
-            StartCoroutine(AttackTimeOut());
-        }
-        
-        else if (other.collider.GetComponent<Bullet>())
-        {
-            health -= pg.currentGun.Config.damageFromOneShot;
-            Destroy(other.collider.gameObject);
-            if (health <= 0)
-            {
-                anim.SetBool("IsWalking", false);
-                anim.SetTrigger("Die");
-                pg.zombiesKilled++;
-                isAlive = false;
-                GetComponent<Rigidbody2D>().constraints = RigidbodyConstraints2D.FreezeAll;
-            }
+            attackCoroutine = AttackRoutine();
+            StartCoroutine(attackCoroutine);
         }
     }
 
     private void OnCollisionExit2D(Collision2D other)
     {
-        if (other.collider.GetComponent<PlayerController>())
+        if (other.collider.GetComponent<PlayerController>() && attackCoroutine != null)
         {
-            canAttack = false;
+            StopCoroutine(attackCoroutine);
+            attackCoroutine = null;
         }
     }
 }

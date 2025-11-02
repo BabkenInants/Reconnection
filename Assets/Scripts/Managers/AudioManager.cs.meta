@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: a33d72c9b969845a5abe61353e7b3ac9
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - masterGroup: {fileID: 24300002, guid: cf57008bb5ff04910bcd6036d3edc010, type: 2}
+  - musicGroup: {fileID: 6044415783757831089, guid: cf57008bb5ff04910bcd6036d3edc010, type: 2}
+  - sfxGroup: {fileID: 4531551117693274967, guid: cf57008bb5ff04910bcd6036d3edc010, type: 2}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

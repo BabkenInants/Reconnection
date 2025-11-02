@@ -1,36 +1,25 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class UnvisibleWall : MonoBehaviour
 {
-    private PlayerGun pg;
-    private bool deactivated;
-    public GunConfig.GunType type;
-    public GameObject[] activate;
-    private bool firstLootCollected;
+    [SerializeField] private GameObject[] objectsToActivate;
+    [SerializeField] private int disactivationCount;    
+    private int disableCallsCount = 0;
 
-    private void Start()
+    void OnEnable() => AllEvents.DeactivateUnvisibleWallEvent += Disable;
+
+    void OnDisable() => AllEvents.DeactivateUnvisibleWallEvent -= Disable;
+
+    private void Disable() 
     {
-        pg = FindObjectOfType<PlayerGun>();
+        if (++disableCallsCount == disactivationCount) Deactivate(); 
     }
 
-    private void Update()
+    public void Deactivate()
     {
-        if (pg.hasShotGun && !deactivated && type == GunConfig.GunType.ShotGun &&
-            pg.GetComponent<PlayerController>().firstLootCollected && !firstLootCollected||
-            pg.hasMP5 && !deactivated && type == GunConfig.GunType.Riffle && 
-            pg.GetComponent<PlayerController>().firstLootCollected && !firstLootCollected)
-        {
-            GetComponent<BoxCollider2D>().isTrigger = true;
-            deactivated = true;
-            pg.GetComponent<PlayerController>().canAttack = true;
-            firstLootCollected = true;
-            for (int i = 0; i < activate.Length; i++)
-            {
-                activate[i].SetActive(true);
-            }
-        }
+        GetComponent<BoxCollider2D>().isTrigger = true;
+        for (int i = 0; i < objectsToActivate.Length; i++)
+            objectsToActivate[i].SetActive(true);
+        Destroy(gameObject);
     }
 }
