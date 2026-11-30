@@ -1,4 +1,4 @@
-Copyright (c) 2026 Babken Inants. All Rights Reserved.
+Copyright (c) 2026 Babken Inants, Vazgen Mashinyan, Victor Mkrtchyan, Minas Sahakyan. All Rights Reserved.
 
 Unauthorized copying, modification, distribution, or commercial use of this 
 software and its associated assets (including art, audio, and game design), 
